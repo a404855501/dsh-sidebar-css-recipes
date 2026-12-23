@@ -182,7 +182,7 @@ and the anchors need relocating.
 
 ## Requirements
 
-- DSH `>=0.2.0-rc.1`
+- DSH `>=0.3.0-rc.4` (the pinned-filter patch targets the 0.3.0 minified bundle; 0.2.x no longer applies)
 - Option 1: no dependencies
 - Option 2: Node `>=18`
 - The optional pinned-only patch: Python `>=3.9` (no third-party packages)

@@ -199,33 +199,35 @@ function patchSource(source) {
   source = source.replace(anchor, PRESET_SOURCE + '\n\t\t' + anchor);
 
   // 2) 设置段里插入提示文案 + 按钮组
-  const cssGroup = `\t\t\t\t\t/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-						className: SideCardSection_module_css_default.group,
-						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-							className: SideCardSection_module_css_default.groupHeading,
-							children: t("settingsCustomCssTitle")
-						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CssDraft, {`;
+  const cssGroup = `group === "appearance" && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+										className: side_card_section_module_css_default.group,
+										children: [
+											/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h2", {
+												className: side_card_section_module_css_default.groupHeading,
+												children: t("settingsCustomCssTitle")
+											}),
+											/* @__PURE__ */ (0, react_jsx_runtime.jsx)(CssDraft, {`;
   if (!source.includes(cssGroup)) throw new Error('找不到自定义 CSS 设置块，插件版本可能已变化');
   source = source.replace(cssGroup, `\t\t\t\t\t/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-						className: SideCardSection_module_css_default.group,
+						className: side_card_section_module_css_default.group,
 						children: [
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-								className: SideCardSection_module_css_default.groupHeading,
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h2", {
+								className: side_card_section_module_css_default.groupHeading,
 								children: t("settingsCustomCssTitle")
 							}),
 							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-								className: SideCardSection_module_css_default.desc,
+								className: side_card_section_module_css_default.desc,
 								children: t("cssPresetHint")
 							}),
 							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-								className: SideCardSection_module_css_default.cssPresetGrid,
+								className: side_card_section_module_css_default.cssPresetGrid,
 								role: "group",
 								"aria-label": t("cssPresetGroup"),
 								children: CSS_PRESETS.map((preset) => {
 									const on = hasPreset(prefs.customCss, preset.id);
 									return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
 										type: "button",
-										className: clsx(SideCardSection_module_css_default.pluginTopicBtn, on && SideCardSection_module_css_default.pluginTopicBtnOn),
+										className: clsx(side_card_section_module_css_default.pluginTopicBtn, on && side_card_section_module_css_default.pluginTopicBtnOn),
 										"aria-pressed": on,
 										title: activeLocaleIsEn ? preset.titleEn : preset.title,
 										onClick: () => {
@@ -238,7 +240,13 @@ function patchSource(source) {
 							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(CssDraft, {`);
 
   // 3) 组件开头声明 activeLocaleIsEn
-  const compHead = `\t\tfunction SideCardSection({ store, service }) {
+  const compHead = `\t\tfunction SideCardSection(props) {
+			const { store, service, guideCatalog, hostTabs } = props;
+			const settingsId = (0, react.useId)();
+			const settingsFace = props.settings ?? api;
+			const clues = props.clues ?? service.clues;
+			const windows = props.windows ?? service.windows;
+			const runtime = props.runtime ?? clueRuntimeApi;
 			const [prefs, setPrefs] = (0, react.useState)(() => store.getPrefs());`;
   if (!source.includes(compHead)) throw new Error('找不到 SideCardSection 头部');
   source = source.replace(compHead, compHead + `
@@ -247,22 +255,22 @@ function patchSource(source) {
 
   // 4) 样式：网格 + 选中态。锚点是原版已有的 pluginTopicBtn 规则（它同时是
   //    宽度 100% 的来源，网格内要覆盖回 auto）。
-  const btnRule = '._2vuxea_pluginTopicBtn{';
+  const btnRule = '._y_rQq_pluginTopicBtn{';
   if (!source.includes(btnRule)) throw new Error('找不到 pluginTopicBtn 样式锚点');
   source = source.replace(
     btnRule,
-    '._2vuxea_cssPresetGrid{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:6px;display:grid}' +
-    '._2vuxea_cssPresetGrid>._2vuxea_pluginTopicBtn{width:auto}' +
-    '._2vuxea_pluginTopicBtn._2vuxea_pluginTopicBtnOn,._2vuxea_pluginTopicBtn._2vuxea_pluginTopicBtnOn:hover{border-color:var(--dsw-alias-state-business-primary);background:color-mix(in srgb,var(--dsw-alias-state-business-primary) 12%,transparent);color:var(--dsw-alias-state-business-primary)}' +
+    '._y_rQq_cssPresetGrid{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:6px;display:grid}' +
+    '._y_rQq_cssPresetGrid>._2vuxea_pluginTopicBtn{width:auto}' +
+    '._2vuxea_pluginTopicBtn._y_rQq_pluginTopicBtnOn,._2vuxea_pluginTopicBtn._y_rQq_pluginTopicBtnOn:hover{border-color:var(--dsw-alias-state-business-primary);background:color-mix(in srgb,var(--dsw-alias-state-business-primary) 12%,transparent);color:var(--dsw-alias-state-business-primary)}' +
     btnRule
   );
 
   // 5) 类名映射（原版只有 pluginTopicBtn，选中态类名由本补丁一并登记）
-  const mapAnchor = '\t\t\t"pluginTopicBtn": "_2vuxea_pluginTopicBtn",';
+  const mapAnchor = '\t\t\t"pluginTopicBtn": ["_y_rQq_pluginTopicBtn"].join(" "),';
   if (!source.includes(mapAnchor)) throw new Error('找不到类名映射表锚点');
   source = source.replace(
     mapAnchor,
-    mapAnchor + '\n\t\t\t"pluginTopicBtnOn": "_2vuxea_pluginTopicBtnOn",\n\t\t\t"cssPresetGrid": "_2vuxea_cssPresetGrid",'
+    mapAnchor + '\n\t\t\t"pluginTopicBtnOn": ["_y_rQq_pluginTopicBtnOn"].join(" "),\n\t\t\t"cssPresetGrid": ["_y_rQq_cssPresetGrid"].join(" "),'
   );
 
   // 6) 中英文文案
